@@ -127,4 +127,4 @@ Open an issue on [kindlingai/tessera](https://github.com/kindlingai/tessera/issu
 
 ## License
 
-Model weights remain subject to their upstream license. Verify the recipe's license before publication.
+Recipe files use the repository's MIT license. Model weights remain subject to their upstream license.
