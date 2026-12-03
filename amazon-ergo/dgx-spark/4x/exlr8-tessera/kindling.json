@@ -105,5 +105,10 @@
       "lowest_mem_available_gib": 9.34
     }
   ],
-  "weights_commit": "b80b78b09a996972c7fe2a2900161cc4e1a27d84"
+  "weights_commit": "b80b78b09a996972c7fe2a2900161cc4e1a27d84",
+  "tessera": {
+    "backend": "cuda",
+    "bytes": 124107411200,
+    "tesserax": ">=0.5.1"
+  }
 }

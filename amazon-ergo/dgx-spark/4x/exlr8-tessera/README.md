@@ -2,7 +2,7 @@
 
 ![Recipe Card](docs/card.png)
 
-Full 64-layer Amazon Ergo on four NVIDIA DGX Sparks with [Tessera](https://github.com/kindlingai/tessera), [EXLR8 K3 weights](https://huggingface.co/kindlingai/amazon-ergo-exlr8-k2-k3-k4), automatic drafter, FP8 KV, and stock expert-parallel MoE. This recipe serves 32 concurrent 64K slots on four nodes over 200 GbE RoCE.
+Full 64-layer Amazon Ergo on four NVIDIA DGX Sparks with [Tessera](https://github.com/kindlingai/tessera), [EXLR8 K2 weights](https://huggingface.co/kindlingai/amazon-ergo-exlr8-k2-k3-k4), automatic drafter, FP8 KV, and stock expert-parallel MoE. This recipe serves 32 concurrent 64K slots on four nodes over 200 GbE RoCE.
 
 ## Results
 
@@ -79,7 +79,7 @@ Start workers at ranks 1–3, then the rank-0 coordinator. Replace the node and 
 ```bash
 # On nodes 2, 3 and 4: set --rank to 1, 2 and 3 respectively.
 tesserax --model ./amazon-ergo-exlr8-k2-k3-k4 serve \
-  --manifest k3 --draft auto \
+  --manifest k2 --draft auto \
   --kv-dtype fp8 --max-model-len 65536 --slots 32 --moe ep --sums arx \
   --rank <THIS_NODE_RANK> \
   --peers <NODE0_ADDRESS>:29500,<NODE1_ADDRESS>:29500,<NODE2_ADDRESS>:29500,<NODE3_ADDRESS>:29500 \
@@ -88,7 +88,7 @@ tesserax --model ./amazon-ergo-exlr8-k2-k3-k4 serve \
 # On node 1 (rank 0, OpenAI-compatible API):
 tesserax --model ./amazon-ergo-exlr8-k2-k3-k4 serve \
   --host <BIND_ADDRESS> --port 8100 \
-  --manifest k3 --draft auto \
+  --manifest k2 --draft auto \
   --kv-dtype fp8 --max-model-len 65536 --slots 32 --moe ep --sums arx \
   --rank 0 \
   --peers <NODE0_ADDRESS>:29500,<NODE1_ADDRESS>:29500,<NODE2_ADDRESS>:29500,<NODE3_ADDRESS>:29500 \
@@ -106,7 +106,7 @@ tesserax --model ./amazon-ergo-exlr8-k2-k3-k4 serve \
 | Flag | Value | Purpose |
 |---|---|---|
 | `--rank` / `--peers` | Four nodes | Four-node tensor parallelism |
-| `--manifest` | `k3` | EXLR8 K3 width profile |
+| `--manifest` | `k2` | EXLR8 K2 width profile |
 | `--draft` | `auto` | Auto-discover the co-located drafter |
 | `--kv-dtype` | `fp8` | FP8 KV cache |
 | `--slots` | `32` | 32 concurrent 64K slots |
