@@ -61,7 +61,8 @@ EXLR8 K3 has the lowest in-mix KL of the four; MXFP4 has the lowest overall and 
 
 ![BF16-Gold quality comparison](docs/ergo-quality-h2h.png)
 
-Tessera also supports `--moe tp`; the numbers in this recipe use stock `--moe ep` only.
+Optional `--moe tp` on the same four-node build measured structured decode **50.98 / 99.30 / 126.78 tok/s** at C=1/4/8, code C=1 **43.40 tok/s**, and cached 32K structured C=2 **72.46 tok/s**.
+At cold 32K prefill, TP measured **1,052.18 tok/s** vs stock EP **1,357.83 tok/s** (about 23% lower); the recipe defaults to EP.
 
 ## Quickstart
 
