@@ -6,7 +6,7 @@ Full 64-layer Amazon Ergo on four NVIDIA DGX Sparks with [Tessera](https://githu
 
 ## Results
 
-Measured 2026-12-03 on four NVIDIA DGX Sparks with pure Tessera `origin/main` `f70689a9548c8182112e49dd3a032c2f03015a3c`, stock `--moe ep --sums arx --draft auto --kv-dtype fp8 --context-length 65536 --slots 32`, and no custom environment variables. Decode and prefill below come from the official SparkDash run; the 32-stream capacity smoke is a separate run on the same stock configuration. Rates are tokens per second (tok/s).
+Measured 2026-12-03 on four NVIDIA DGX Sparks with pure Tessera `origin/main` `f70689a9548c8182112e49dd3a032c2f03015a3c`, stock `--moe ep --sums arx --draft auto --kv-dtype fp8 --max-model-len 65536 --slots 32`, and no custom environment variables. Decode and prefill below come from the official SparkDash run; the 32-stream capacity smoke is a separate run on the same stock configuration. Rates are tokens per second (tok/s).
 
 ### Decode
 
@@ -80,7 +80,7 @@ Start workers at ranks 1–3, then the rank-0 coordinator. Replace the node and 
 # On nodes 2, 3 and 4: set --rank to 1, 2 and 3 respectively.
 tesserax --model ./amazon-ergo-exlr8-k2-k3-k4 serve \
   --manifest k3 --draft auto \
-  --kv-dtype fp8 --context-length 65536 --slots 32 --moe ep --sums arx \
+  --kv-dtype fp8 --max-model-len 65536 --slots 32 --moe ep --sums arx \
   --rank <THIS_NODE_RANK> \
   --peers <NODE0_ADDRESS>:29500,<NODE1_ADDRESS>:29500,<NODE2_ADDRESS>:29500,<NODE3_ADDRESS>:29500 \
   --verbs <LOCAL_HCA>:<GID>
@@ -89,7 +89,7 @@ tesserax --model ./amazon-ergo-exlr8-k2-k3-k4 serve \
 tesserax --model ./amazon-ergo-exlr8-k2-k3-k4 serve \
   --host <BIND_ADDRESS> --port 8100 \
   --manifest k3 --draft auto \
-  --kv-dtype fp8 --context-length 65536 --slots 32 --moe ep --sums arx \
+  --kv-dtype fp8 --max-model-len 65536 --slots 32 --moe ep --sums arx \
   --rank 0 \
   --peers <NODE0_ADDRESS>:29500,<NODE1_ADDRESS>:29500,<NODE2_ADDRESS>:29500,<NODE3_ADDRESS>:29500 \
   --verbs <LOCAL_HCA>:<GID>
@@ -110,7 +110,7 @@ tesserax --model ./amazon-ergo-exlr8-k2-k3-k4 serve \
 | `--draft` | `auto` | Auto-discover the co-located drafter |
 | `--kv-dtype` | `fp8` | FP8 KV cache |
 | `--slots` | `32` | 32 concurrent 64K slots |
-| `--context-length` | `65536` | 64K context |
+| `--max-model-len` | `65536` | 64K context |
 | `--moe` / `--sums` | `ep` / `arx` | Expert-parallel MoE with RoCE collectives |
 
 ## Other sizes

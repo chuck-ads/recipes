@@ -42,7 +42,7 @@
           "value": "3/3 PASS at 19,393 / 34,941 / 34,940 actual prompt tokens"
         }
       ],
-      "notes": "Measured 2026-12-03 on 4\u00d7 NVIDIA DGX Spark over ConnectX-7 RoCEv2 with pure Tessera origin/main f70689a9548c8182112e49dd3a032c2f03015a3c (merged PRs #1762, #1763, #1765, #1767, #1768, #1764, #1769, #1766). Zero custom environment variables; stock --moe ep --sums arx --draft auto --kv-dtype fp8 --context-length 65536 --slots 32. Official SparkDash decode (structured/code/JSON/prose, C=1/2/4/8), cold uncached prefill (1K/2K/4K/8K/16K/32K), 32K cached structured decode (C=1/2), SparkDash Quality v2 long-context (3/3, 48/48 keys, 0 stale), passkey needle (3/3 at 19,393/34,941/34,940 actual prompt tokens). Capacity smoke 32/32 streams, 201.70 aggregate tok/s, minimum free memory 9.34 GiB per rank.",
+      "notes": "Measured 2026-12-03 on 4\u00d7 NVIDIA DGX Spark over ConnectX-7 RoCEv2 with pure Tessera origin/main f70689a9548c8182112e49dd3a032c2f03015a3c (merged PRs #1762, #1763, #1765, #1767, #1768, #1764, #1769, #1766). Zero custom environment variables; stock --moe ep --sums arx --draft auto --kv-dtype fp8 --max-model-len 65536 --slots 32. Official SparkDash decode (structured/code/JSON/prose, C=1/2/4/8), cold uncached prefill (1K/2K/4K/8K/16K/32K), 32K cached structured decode (C=1/2), SparkDash Quality v2 long-context (3/3, 48/48 keys, 0 stale), passkey needle (3/3 at 19,393/34,941/34,940 actual prompt tokens). Capacity smoke 32/32 streams, 201.70 aggregate tok/s, minimum free memory 9.34 GiB per rank.",
       "max_concurrent": 32,
       "decode": {
         "code": 33.56,
