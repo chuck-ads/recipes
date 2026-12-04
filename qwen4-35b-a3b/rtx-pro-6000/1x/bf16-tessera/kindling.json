@@ -3,102 +3,103 @@
   "id": "qwen4-35b-a3b-bf16-tessera-1x-rtx-pro-6000",
   "status": "stable",
   "title": "Qwen4-35B-A3B",
-  "variant": "Tessera · BF16 (MXFP8 dense), 1.5M FP8 KV, Prefix Reuse",
-  "summary": "Qwen4-35B-A3B (35B-A3B MoE, 20B sharded PLE n-gram table, ViT, native 1M context) from official BF16 weights (load-time MXFP8 dense repacking, BF16 MoE & compute) on 1x NVIDIA RTX PRO 6000 Blackwell (96 GB) with Tessera: 146.2 tok/s code, 145.4 tok/s prose, 146.6 tok/s structured, 146.4 tok/s counting decode (54-55 ms TTFT), 489.8 tok/s aggregate at C=8 (0 failed), 8,043 / 6,926 / 7,475 tok/s cold prefill (8K/32K/128K; 0.06 / 0.08 / 0.19 s cached TTFT), 1.5M pooled FP8 KV (8 slots) in 84.3-86.3 GiB VRAM (10.7-12.7 GiB free), 98.4% GSM8K, 92.1% HumanEval, and 128K needle PASS with zero env vars.",
+  "variant": "Tessera · MXFP8 (Dense + 3D MoE), 4M FP8 KV, Prefix Reuse + MTP-5",
+  "summary": "Qwen4-35B-A3B (35B-A3B MoE, 20B sharded PLE n-gram table, ViT, native 1M context) from official BF16 weights with load-time MXFP8 repacking of both dense linears and all 256 routed 3D MoE experts on 1x NVIDIA RTX PRO 6000 Blackwell (96 GB) with Tessera: 161.3 code / 156.4 prose / 163.1 structured / 162.1 counting tok/s non-MTP (651.6 tok/s at C=8, 4M pooled FP8 KV in 83.3 GiB VRAM / 14.0 GiB free, 97.6% GSM8K, 92.1% HumanEval, 128K needle PASS, 0.18 s cached 128K TTFT) and up to 274.1 code / 274.4 counting / 249.4 structured tok/s with native --mtp 5 --spec-adaptive (3M FP8 KV in 78.7 GiB VRAM / 18.5 GiB free).",
   "model": "Qwen/Qwen4-35B-A3B",
   "weights_commit": "c06f0c19d9411aba77f8d5948f69ae825c7161cb",
   "hardware": "RTX PRO 6000 Blackwell (96 GB)",
   "stack": [
     "Tessera",
-    "BF16",
     "MXFP8",
+    "BF16",
     "FP8 KV",
     "Prefix Reuse",
+    "MTP",
     "Vision"
   ],
-  "default_config": "bf16-mxfp8-15m-fp8",
+  "default_config": "mxfp8-4m-fp8",
   "configs": [
     {
-      "id": "bf16-mxfp8-15m-fp8",
-      "label": "BF16 + MXFP8 dense · 1.5M FP8 KV · 8 slots",
+      "id": "mxfp8-4m-fp8",
+      "label": "MXFP8 (Dense + 3D MoE) · 4M FP8 KV · Prefix Reuse · 8 slots",
       "nodes": 1,
       "decode": {
-        "code": 146.2,
-        "prose": 145.4,
-        "structured": 146.6
+        "code": 161.3,
+        "prose": 156.4,
+        "structured": 163.1
       },
       "decode_ci95": {
         "code": [
-          145.5,
-          146.8
+          159.8,
+          163.4
         ],
         "prose": [
-          144.9,
-          145.9
+          155.9,
+          157.2
         ],
         "structured": [
-          146.2,
-          146.9
+          162.5,
+          163.8
         ]
       },
       "decode_extra": {
-        "counting": 146.4
+        "counting": 162.1
       },
       "prefill": [
         {
           "context": 8192,
-          "tps": 8043
+          "tps": 6418
         },
         {
           "context": 32768,
-          "tps": 6926
+          "tps": 7653
         },
         {
           "context": 131072,
-          "tps": 7475
+          "tps": 7571
         }
       ],
       "concurrency": [
         {
           "streams": 1,
-          "aggregate_tps": 145.7,
-          "per_stream_tps": 145.4,
-          "ttft_p50_s": 0.06
+          "aggregate_tps": 160.5,
+          "per_stream_tps": 160.2,
+          "ttft_p50_s": 0.07
         },
         {
           "streams": 2,
-          "aggregate_tps": 228.5,
-          "per_stream_tps": 119.1,
+          "aggregate_tps": 135.3,
+          "per_stream_tps": 67.6,
           "ttft_p50_s": 0.21
         },
         {
           "streams": 4,
-          "aggregate_tps": 298.5,
-          "per_stream_tps": 80.5,
-          "ttft_p50_s": 0.2
+          "aggregate_tps": 422.4,
+          "per_stream_tps": 109.6,
+          "ttft_p50_s": 0.26
         },
         {
           "streams": 8,
-          "aggregate_tps": 489.8,
-          "per_stream_tps": 63.5,
-          "ttft_p50_s": 0.16
+          "aggregate_tps": 651.6,
+          "per_stream_tps": 83.5,
+          "ttft_p50_s": 0.22
         }
       ],
       "max_context": 1048576,
-      "kv_pool_tokens": 1572864,
+      "kv_pool_tokens": 4194304,
       "max_concurrent": 8,
-      "lowest_mem_available_gib": 10.7,
+      "lowest_mem_available_gib": 14.0,
       "quality": [
         {
           "name": "GSM8K (250 problems, effort=off)",
-          "value": "98.4% (246/250)"
+          "value": "97.6% (244/250)"
         },
         {
           "name": "HumanEval (164 problems, effort=off)",
           "value": "92.1% (151/164)"
         },
         {
-          "name": "128K needle-in-a-haystack (130,834 tok)",
+          "name": "128K needle-in-a-haystack (131,277 tok)",
           "value": "PASS (exact recall, 0 suspect)"
         },
         {
@@ -107,10 +108,92 @@
         },
         {
           "name": "Stateful prefix reuse",
-          "value": "PASS (477/478 cached; 0.19 s TTFT at 128K)"
+          "value": "PASS (448/449 cached; 0.18 s TTFT at 128K)"
         }
       ],
-      "notes": "Measured 2026-12-03 on 1x NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition (96 GB, sm_120a, 128 GB host RAM, local NVMe) with Tessera main 6068d7c6 (PRs #1842 + #1844 + #1845 + #1851 + #1852 + #1853 + #1854), zero env vars. Official Qwen/Qwen4-35B-A3B BF16 weights (@c06f0c19d9411aba77f8d5948f69ae825c7161cb), --weight-dtype mxfp8 (2D dense linears repacked to MXFP8 at load; routed BF16 MoE uses warp-cooperative cuda_picked_bf16_gu/dec and grouped TC picked_bf16), --dtype :operand=bf16, --kv-dtype fp8, --max-model-len 1048576, --kv-cache-tokens 1572864 (1.5M), --slots 8, --max-batch-rows 1024, --reuse-prefix. 38.2 GiB sharded PLE n-gram table mmap-backed from local NVMe into host page cache. 84.3-86.3 GiB / 95.04 GiB VRAM used (10.7-12.7 GiB free headroom); 62.0 s boot via recipe.toml. Official bench.py --effort off (warm PLE page cache, 3.8 min total, RESULT: PASS): 146.2 code / 145.4 prose / 146.6 structured / 146.4 counting tok/s (0-1% spread, 54-55 ms TTFT); C1/C2/C4/C8 145.7 / 228.5 / 298.5 / 489.8 tok/s (0 failed, 170 ms p90 TTFT at C=8); cold prefill 8,043 / 6,926 / 7,475 tok/s (1.02 / 4.74 / 17.53 s; cached TTFT 0.06 / 0.08 / 0.19 s; post-prefill decode 83.4 / 51.5 / 29.0 tok/s); GSM8K 98.4% (246/250), HumanEval 92.1% (151/164), 128K needle PASS (130,834 tok), Count-200 3/3 PASS, prompt cache PASS (477/478), 0 suspect, multimodal vision (3D M-RoPE + ViT) verified."
+      "notes": "Measured 2026-12-04 on 1x NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition (96 GB, sm_120a, 128 GB host RAM, local NVMe) with Tessera main c834e68b (includes PRs #1858 MTP, #1869 MXFP8 TC grouped prefill, #1870 MXFP8 warp-cooperative picked decode + fused down/mix, #1871 3D MXFP8 MoE repacking), zero env vars. Official Qwen/Qwen4-35B-A3B BF16 weights (@c06f0c19d9411aba77f8d5948f69ae825c7161cb), --weight-dtype mxfp8, --dtype :operand=bf16, --kv-dtype fp8, --max-model-len 1048576, --kv-cache-tokens 4194304 (4M), --slots 8, --max-batch-rows 1024, --reuse-prefix. 83.3 GiB / 95.04 GiB VRAM used (14.0 GiB free headroom). Official bench.py --effort off (2.9 min total, RESULT: PASS): 161.3 code / 156.4 prose / 163.1 structured / 162.1 counting tok/s (0-1% spread, 55-56 ms TTFT); C1/C2/C4/C8 160.5 / 135.3 / 422.4 / 651.6 tok/s (0 failed, 246 ms p90 TTFT at C=8); cold prefill 6,418 / 7,653 / 7,571 tok/s (1.28 / 4.28 / 17.30 s; cached TTFT 0.06 / 0.08 / 0.18 s; post-prefill decode 122.8 / 93.4 / 48.5 tok/s); GSM8K 97.6% (244/250), HumanEval 92.1% (151/164, identical to BF16), 128K needle PASS (131,277 tok), Count-200 3/3 PASS, prompt cache PASS (448/449), 0 suspect."
+    },
+    {
+      "id": "mxfp8-mtp5-3m-fp8",
+      "label": "MXFP8 (Dense + 3D MoE) · Native MTP-5 Adaptive · 3M FP8 KV · 8 slots",
+      "nodes": 1,
+      "decode": {
+        "code": 274.1,
+        "prose": 162.1,
+        "structured": 249.4
+      },
+      "decode_ci95": {
+        "code": [
+          258.0,
+          290.8
+        ],
+        "prose": [
+          138.2,
+          195.6
+        ],
+        "structured": [
+          235.2,
+          278.8
+        ]
+      },
+      "decode_extra": {
+        "counting": 274.4
+      },
+      "prefill": [
+        {
+          "context": 8192,
+          "tps": 3680
+        },
+        {
+          "context": 32768,
+          "tps": 7500
+        },
+        {
+          "context": 131072,
+          "tps": 7245
+        }
+      ],
+      "concurrency": [
+        {
+          "streams": 1,
+          "aggregate_tps": 209.4,
+          "per_stream_tps": 213.3,
+          "ttft_p50_s": 0.06
+        },
+        {
+          "streams": 2,
+          "aggregate_tps": 353.5,
+          "per_stream_tps": 206.4,
+          "ttft_p50_s": 0.11
+        },
+        {
+          "streams": 4,
+          "aggregate_tps": 464.2,
+          "per_stream_tps": 138.5,
+          "ttft_p50_s": 0.18
+        },
+        {
+          "streams": 8,
+          "aggregate_tps": 591.7,
+          "per_stream_tps": 99.3,
+          "ttft_p50_s": 0.32
+        }
+      ],
+      "max_context": 1048576,
+      "kv_pool_tokens": 3145728,
+      "max_concurrent": 8,
+      "lowest_mem_available_gib": 18.5,
+      "quality": [
+        {
+          "name": "128K needle-in-a-haystack (130,946 tok)",
+          "value": "PASS (exact recall, 0 suspect)"
+        },
+        {
+          "name": "Count-to-200 stability",
+          "value": "PASS (3/3 clean)"
+        }
+      ],
+      "notes": "Measured 2026-12-04 on 1x NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition (96 GB, sm_120a) with Tessera main c834e68b adding --mtp 5 --spec-adaptive and --kv-cache-tokens 3145728 (3M). 77.8-78.7 GiB / 95.04 GiB VRAM used (18.5-19.5 GiB free). Official bench.py --effort off (2.7 min): 274.1 code / 162.1 prose / 249.4 structured / 274.4 counting tok/s (50-51 ms TTFT); C1/C2/C4/C8 209.4 / 353.5 / 464.2 / 591.7 tok/s (post-prefill decode 110.8 / 90.1 / 58.0 tok/s at 8K/32K/128K); 128K needle PASS (130,946 tok), Count-200 3/3 PASS, 0 suspect in decode/correctness. Note: Tessera currently disables stateful prefix reuse when --mtp is active; one C=4 concurrency stream triggered bench.py's split-UTF-8 suspect-char regex at token 512 (not a server error)."
     }
   ]
 }
