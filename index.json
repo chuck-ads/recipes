@@ -5561,7 +5561,7 @@
       "count": 1,
       "variant": "exlr8-tessera",
       "status": "experimental",
-      "updated_at": "2026-12-04T16:47:50Z",
+      "updated_at": "2026-12-04T18:43:09Z",
       "kindling": {
         "version": 1,
         "id": "qwen4-35b-a3b-exlr8-tessera-1x-spark",
@@ -5570,7 +5570,7 @@
         "variant": "Tessera · EXLR8 k4, MXFP8 dense, 2M FP8 KV, MTP-2",
         "summary": "Qwen4-35B-A3B (35B-A3B MoE, 40.96 GB host PLE n-gram table, ViT, native 1M context) in EXLR8 k4 (4 bpw mul1 routed experts, MXFP8 dense, INT4 head, BF16 compute) on 1x NVIDIA DGX Spark (GB10, 128 GB unified) with Tessera: 58.5 code / 56.5 prose tok/s non-MTP (162.0 tok/s at C=4, 236.5 tok/s at C=8, 2,298 tok/s 2K prefill on v0.5.6), up to 85.5 code / 72.5 prose tok/s and 201.2 tok/s at C=4 with native --mtp 2 on v0.5.7, and 2M (2x 1M) pooled FP8 KV in 43.34 GiB (leaving ~79 GiB for OS and full warm PLE page cache).",
         "model": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4",
-        "weights_commit": "4b74d8ce51c3168106a560391d55216cc87d6e2f",
+        "weights_commit": "d2044afcbeef86845bff3f71db37b92fb93feeb2",
         "tessera": {
           "backend": "cuda",
           "bytes": 46540619264,
@@ -5620,15 +5620,19 @@
             "max_concurrent": 8,
             "quality": [
               {
+                "name": "Paired BF16 KL (k4 default / Spark Blackwell flags)",
+                "value": "mw-KL 0.0378 (95.51%, PPL +0.10%) / 0.0643 (93.96%, PPL +2.01%)"
+              },
+              {
                 "name": "Integrity (SHA256SUMS + xxh64)",
-                "value": "349/349 files OK, 40/40 layers xxh64 OK"
+                "value": "350/350 files OK, 40/40 layers xxh64 OK"
               },
               {
                 "name": "Serving parity (text, tools, vision, prefix reuse)",
                 "value": "PASS (greedy 17*23=391, 3D M-RoPE ViT, reasoning_effort)"
               }
             ],
-            "notes": "Measured 2026-12-04 on 1x NVIDIA DGX Spark (GB10, 128 GB unified, sm_121a, local NVMe) with kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4 (--manifest k4, source Qwen/Qwen4-35B-A3B@c06f0c19d9411aba77f8d5948f69ae825c7161cb). Baseline decode/prefill/concurrency numbers above were measured on Tessera v0.5.6 (3d177e76, --kv-dtype fp8 --weight-dtype mxfp8, 65,536 ctx, 8 slots, greedy temperature=0): 58.5 code / 56.5 prose tok/s, 2,298 tok/s 2K / 2,280 tok/s 4K prefill, 162.0 tok/s C=4, 236.5 tok/s C=8. On v0.5.7 (21fe40bd, adding PR #1892 MTP + PR #1898 gdn_ab), k4 non-MTP reaches 60.1 code / 58.0 prose and 2,580 tok/s 2K prefill. Adding --head-dtype int4_g32 --dtype :operand=bf16 --dtype :store=bf16 reaches 61.2 code / 60.2 prose and 2,634 / 2,768 tok/s (2K/4K) on v0.5.6, and up to 67.8 code / 66.9 prose, 5,217 / 5,160 tok/s (2K/32K) prefill, and 180.6 / 262.1 tok/s (C=4/C=8) with PR #1900. Sizing (tesserax v0.5.7 size for this 1M/2M/8-slot recipe.toml): weights 20.51 GB, KV 24.71 GB, scratch 0.30 GB, load_copy 1.02 GB, need 46.54 GB (43.34 GiB), leaving ~79 GiB unified RAM for OS and the full 40.96 GB (38.15 GiB) mmap PLE page cache. Marked experimental pending full bench.py (structured, 128K needle) and paired BF16 KL evals."
+            "notes": "Measured 2026-12-04 on 1x NVIDIA DGX Spark (GB10, 128 GB unified, sm_121a, local NVMe) with kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4 (--manifest k4, source Qwen/Qwen4-35B-A3B@c06f0c19d9411aba77f8d5948f69ae825c7161cb). Baseline decode/prefill/concurrency numbers above were measured on Tessera v0.5.6 (3d177e76, --kv-dtype fp8 --weight-dtype mxfp8, 65,536 ctx, 8 slots, greedy temperature=0): 58.5 code / 56.5 prose tok/s, 2,298 tok/s 2K / 2,280 tok/s 4K prefill, 162.0 tok/s C=4, 236.5 tok/s C=8. On v0.5.7 (21fe40bd, adding PR #1892 MTP + PR #1898 gdn_ab), k4 non-MTP reaches 60.1 code / 58.0 prose and 2,580 tok/s 2K prefill. Adding --head-dtype int4_g32 --dtype :operand=bf16 --dtype :store=bf16 reaches 61.2 code / 60.2 prose and 2,634 / 2,768 tok/s (2K/4K) on v0.5.6, and up to 67.8 code / 66.9 prose, 5,217 / 5,160 tok/s (2K/32K) prefill, and 180.6 / 262.1 tok/s (C=4/C=8) with PR #1900. Sizing (tesserax v0.5.7 size for this 1M/2M/8-slot recipe.toml): weights 20.51 GB, KV 24.71 GB, scratch 0.30 GB, load_copy 1.02 GB, need 46.54 GB (43.34 GiB), leaving ~79 GiB unified RAM for OS and the full 40.96 GB (38.15 GiB) mmap PLE page cache. Paired full-vocab BF16 KL (64 rows, 102,291 pos): k4 default mw-KL 0.0378 (95.51% top-1, WikiText-2 KL 0.0430, PPL 7.181 [+0.10%]); k4 + FP8 KV + MXFP8 dense (BF16 head) mw-KL 0.0603 (PPL 7.217 [+0.60%]); full Spark Blackwell stack (+ INT4 head) mw-KL 0.0643 (93.96% top-1, WikiText-2 KL 0.0764, PPL 7.318 [+2.01%]). Marked experimental pending full bench.py (structured, 128K needle)."
           },
           {
             "id": "k4-mxfp8-mtp2-2m-fp8",
@@ -5668,7 +5672,7 @@
       "count": 1,
       "variant": "exlr8-tessera",
       "status": "experimental",
-      "updated_at": "2026-12-04T16:47:50Z",
+      "updated_at": "2026-12-04T18:43:09Z",
       "kindling": {
         "version": 1,
         "id": "qwen4-35b-a3b-exlr8-tessera-1x-mac-mini-m4",
@@ -5677,7 +5681,7 @@
         "variant": "Tessera Metal · EXLR8 k2, Q4_0 head, 128K FP8 KV (24 GB Mac)",
         "summary": "Qwen4-35B-A3B (35B-A3B MoE, 40.96 GB NVMe-streamed PLE n-gram table, ViT) in EXLR8 k2 (2 bpw mul1 routed experts, Q4_0 unembed head, 128K FP8 KV, 2 slots, prefix reuse) sized for 24 GB Apple Silicon Macs (Mac mini M4, MacBook Pro 24 GB) with native Tessera Metal: 17.13 GB (15.95 GiB) Metal working-set need via tesserax v0.5.7 size, leaving ~1.94 GB Metal headroom inside a 19.07 GB working set and ~7 GB unified RAM for macOS and NVMe-streamed PLE reads.",
         "model": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4",
-        "weights_commit": "4b74d8ce51c3168106a560391d55216cc87d6e2f",
+        "weights_commit": "d2044afcbeef86845bff3f71db37b92fb93feeb2",
         "tessera": {
           "backend": "metal",
           "bytes": 17127611904,
@@ -5707,11 +5711,15 @@
                 "value": "17.13 GB <= 19.07 GB Metal working set (+1.94 GB headroom)"
               },
               {
+                "name": "Paired BF16 KL (k2 default)",
+                "value": "mw-KL 0.2394 (87.89% top-1, WikiText-2 PPL 7.412, +3.33%)"
+              },
+              {
                 "name": "Integrity (SHA256SUMS + xxh64)",
-                "value": "349/349 files OK, 40/40 layers xxh64 OK"
+                "value": "350/350 files OK, 40/40 layers xxh64 OK"
               }
             ],
-            "notes": "Sized 2026-12-04 on Apple Silicon Metal with tesserax v0.5.7 (21fe40bd) for stock 24 GB Macs (19.07 GB recommended Metal working set) using kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@4b74d8ce (--manifest k2 --head-dtype q4_0 --kv-dtype fp8 --max-model-len 131072 --kv-cache-tokens 131072 --slots 2 --max-batch-rows 512 --reuse-prefix): weights 14,181,129,728 B (13.21 GiB), KV 1,643,855,872 B (1.53 GiB), scratch 285,507,584 B (0.27 GiB), load_copy 1,017,118,720 B (0.95 GiB), need 17,127,611,904 B (17.13 GB / 15.95 GiB). The 40.96 GB Layer-1 PLE table streams on demand from Apple internal NVMe via 4 KiB-aligned reads without occupying GPU working set. Omits --mtp on 24 GB Macs to stay inside the 19.07 GB Metal limit. Marked experimental pending live bench.py measurements on 24 GB Mac mini M4."
+            "notes": "Sized 2026-12-04 on Apple Silicon Metal with tesserax v0.5.7 (21fe40bd) for stock 24 GB Macs (19.07 GB recommended Metal working set) using kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@d2044afc (--manifest k2 --head-dtype q4_0 --kv-dtype fp8 --max-model-len 131072 --kv-cache-tokens 131072 --slots 2 --max-batch-rows 512 --reuse-prefix): weights 14,181,129,728 B (13.21 GiB), KV 1,643,855,872 B (1.53 GiB), scratch 285,507,584 B (0.27 GiB), load_copy 1,017,118,720 B (0.95 GiB), need 17,127,611,904 B (17.13 GB / 15.95 GiB). The 40.96 GB Layer-1 PLE table streams on demand from Apple internal NVMe via 4 KiB-aligned reads without occupying GPU working set. Omits --mtp on 24 GB Macs to stay inside the 19.07 GB Metal limit. Marked experimental pending live bench.py measurements on 24 GB Mac mini M4."
           }
         ]
       }
@@ -5726,7 +5734,7 @@
       "count": 1,
       "variant": "exlr8-tessera",
       "status": "experimental",
-      "updated_at": "2026-12-04T16:47:50Z",
+      "updated_at": "2026-12-04T18:43:09Z",
       "kindling": {
         "version": 1,
         "id": "qwen4-35b-a3b-exlr8-tessera-1x-mac-mini-m4-pro",
@@ -5735,7 +5743,7 @@
         "variant": "Tessera Metal · EXLR8 k3, Q4_0 head, 256K FP8 KV (32-48 GB Mac)",
         "summary": "Qwen4-35B-A3B (35B-A3B MoE, 40.96 GB host PLE n-gram table, ViT, native MTP) in EXLR8 k3 (3 bpw mul1 routed experts, Q4_0 unembed head, 256K FP8 KV, 4 slots, prefix reuse) sized for 32-48 GB Apple Silicon Macs (M2/M3/M4 Pro and Max) with native Tessera Metal: 22.80 GB (21.23 GiB) Metal working-set need verified on Apple M2 Max 32 GB (fits: true, +4.00 GB headroom inside 26.80 GB working set), or 24.13 GB with optional native --mtp 2 at 128K FP8 KV.",
         "model": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4",
-        "weights_commit": "4b74d8ce51c3168106a560391d55216cc87d6e2f",
+        "weights_commit": "d2044afcbeef86845bff3f71db37b92fb93feeb2",
         "tessera": {
           "backend": "metal",
           "bytes": 22798032384,
@@ -5765,11 +5773,15 @@
                 "value": "22.80 GB <= 26.80 GB Metal working set (fits: true, +4.00 GB)"
               },
               {
+                "name": "Paired BF16 KL (k3 default)",
+                "value": "mw-KL 0.0893 (92.93% top-1, WikiText-2 PPL 7.226, +0.74%)"
+              },
+              {
                 "name": "Integrity (SHA256SUMS + xxh64)",
-                "value": "349/349 files OK, 40/40 layers xxh64 OK"
+                "value": "350/350 files OK, 40/40 layers xxh64 OK"
               }
             ],
-            "notes": "Sized 2026-12-04 on Apple M2 Max 32 GB (26.80 GB Metal working set) with tesserax v0.5.7 (21fe40bd) for 32-48 GB Apple Silicon Macs (32 GB / 36 GB / 48 GB unified RAM) using kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@4b74d8ce (--manifest k3 --head-dtype q4_0 --kv-dtype fp8 --max-model-len 262144 --kv-cache-tokens 262144 --slots 4 --max-batch-rows 512 --reuse-prefix): weights 18,207,661,568 B (16.96 GiB), KV 3,287,744,512 B (3.06 GiB), scratch 285,507,584 B (0.27 GiB), load_copy 1,017,118,720 B (0.95 GiB), need 22,798,032,384 B (22.80 GB / 21.23 GiB, fits: true, headroom +4.00 GB on 32 GB, +6.19 GB on 36 GB, +15.85 GB on 48 GB). On 48 GB Macs this leaves ~25 GB unified RAM for macOS and hot PLE pages. Marked experimental pending live bench.py measurements on 32-48 GB Apple Silicon hardware."
+            "notes": "Sized 2026-12-04 on Apple M2 Max 32 GB (26.80 GB Metal working set) with tesserax v0.5.7 (21fe40bd) for 32-48 GB Apple Silicon Macs (32 GB / 36 GB / 48 GB unified RAM) using kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@d2044afc (--manifest k3 --head-dtype q4_0 --kv-dtype fp8 --max-model-len 262144 --kv-cache-tokens 262144 --slots 4 --max-batch-rows 512 --reuse-prefix): weights 18,207,661,568 B (16.96 GiB), KV 3,287,744,512 B (3.06 GiB), scratch 285,507,584 B (0.27 GiB), load_copy 1,017,118,720 B (0.95 GiB), need 22,798,032,384 B (22.80 GB / 21.23 GiB, fits: true, headroom +4.00 GB on 32 GB, +6.19 GB on 36 GB, +15.85 GB on 48 GB). On 48 GB Macs this leaves ~25 GB unified RAM for macOS and hot PLE pages. Marked experimental pending live bench.py measurements on 32-48 GB Apple Silicon hardware."
           },
           {
             "id": "metal-k3-mtp2-128k-fp8",
@@ -5799,7 +5811,7 @@
       "count": 1,
       "variant": "exlr8-tessera",
       "status": "experimental",
-      "updated_at": "2026-12-04T16:47:50Z",
+      "updated_at": "2026-12-04T18:43:09Z",
       "kindling": {
         "version": 1,
         "id": "qwen4-35b-a3b-exlr8-tessera-1x-mac-studio",
@@ -5808,7 +5820,7 @@
         "variant": "Tessera Metal · EXLR8 k4, Q4_0 head, 1.5M FP8 KV (64-128 GB Mac)",
         "summary": "Qwen4-35B-A3B (35B-A3B MoE, 40.96 GB host PLE n-gram table, ViT, native 1M context, native MTP) in EXLR8 k4 (4 bpw mul1 routed experts, Q4_0 unembed head, 1M ctx / 1.5M pooled FP8 KV, 4 slots, prefix reuse) sized for 64-128 GB Apple Silicon Macs (Mac Studio, MacBook Pro 64/96/128 GB) with native Tessera Metal: 41.94 GB (39.06 GiB) Metal working-set need via tesserax v0.5.7 size (or 39.79 GB with native --mtp 2 at 1M FP8 KV), leaving ample RAM for macOS and full warm PLE caching on 96-128 GB Macs.",
         "model": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4",
-        "weights_commit": "4b74d8ce51c3168106a560391d55216cc87d6e2f",
+        "weights_commit": "d2044afcbeef86845bff3f71db37b92fb93feeb2",
         "tessera": {
           "backend": "metal",
           "bytes": 41939983872,
@@ -5838,11 +5850,15 @@
                 "value": "41.94 GB <= 51.54 GB 64 GB Metal working set (+9.60 GB)"
               },
               {
+                "name": "Paired BF16 KL (k4 default)",
+                "value": "mw-KL 0.0378 (95.51% top-1, WikiText-2 PPL 7.181, +0.10%)"
+              },
+              {
                 "name": "Integrity (SHA256SUMS + xxh64)",
-                "value": "349/349 files OK, 40/40 layers xxh64 OK"
+                "value": "350/350 files OK, 40/40 layers xxh64 OK"
               }
             ],
-            "notes": "Sized 2026-12-04 on Apple Silicon Metal with tesserax v0.5.7 (21fe40bd) for 64-128 GB Macs (51.54 GB working set on 64 GB, 77.3 GB on 96 GB, 103.1 GB on 128 GB) using kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@4b74d8ce (--manifest k4 --head-dtype q4_0 --kv-dtype fp8 --max-model-len 1048576 --kv-cache-tokens 1572864 --slots 4 --max-batch-rows 512 --reuse-prefix): weights 22,234,193,408 B (20.71 GiB), KV 18,403,164,160 B (17.14 GiB), scratch 285,507,584 B (0.27 GiB), load_copy 1,017,118,720 B (0.95 GiB), need 41,939,983,872 B (41.94 GB / 39.06 GiB). Intentionally sits above the 38.65 GB working set of 48 GB Macs so 48 GB Macs stay on k3 with generous PLE RAM while 64-128 GB Macs automatically select k4 (and 96-128 GB Macs hold the entire 40.96 GB PLE table hot in OS page cache). Marked experimental pending live bench.py measurements on 64-128 GB Apple Silicon hardware."
+            "notes": "Sized 2026-12-04 on Apple Silicon Metal with tesserax v0.5.7 (21fe40bd) for 64-128 GB Macs (51.54 GB working set on 64 GB, 77.3 GB on 96 GB, 103.1 GB on 128 GB) using kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@d2044afc (--manifest k4 --head-dtype q4_0 --kv-dtype fp8 --max-model-len 1048576 --kv-cache-tokens 1572864 --slots 4 --max-batch-rows 512 --reuse-prefix): weights 22,234,193,408 B (20.71 GiB), KV 18,403,164,160 B (17.14 GiB), scratch 285,507,584 B (0.27 GiB), load_copy 1,017,118,720 B (0.95 GiB), need 41,939,983,872 B (41.94 GB / 39.06 GiB). Intentionally sits above the 38.65 GB working set of 48 GB Macs so 48 GB Macs stay on k3 with generous PLE RAM while 64-128 GB Macs automatically select k4 (and 96-128 GB Macs hold the entire 40.96 GB PLE table hot in OS page cache). Marked experimental pending live bench.py measurements on 64-128 GB Apple Silicon hardware."
           },
           {
             "id": "metal-k4-mtp2-1m-fp8",
@@ -5872,19 +5888,19 @@
       "count": 1,
       "variant": "exlr8-tessera",
       "status": "experimental",
-      "updated_at": "2026-12-04T16:47:50Z",
+      "updated_at": "2026-12-04T18:43:09Z",
       "kindling": {
         "version": 1,
         "id": "qwen4-35b-a3b-exlr8-tessera-1x-rtx3090",
         "status": "experimental",
         "title": "Qwen4-35B-A3B",
-        "variant": "Tessera · EXLR8 k3, INT4 head, FP8 KV, MTP-2 (24 GB RTX)",
-        "summary": "Qwen4-35B-A3B (35B-A3B MoE, 40.96 GB host PLE n-gram table, ViT, native MTP) in EXLR8 k3 (3 bpw mul1 routed experts, BF16 dense, INT4 head, FP8 KV; safe for Ampere/Ada without mxfp8 or :store=bf16) on 1x NVIDIA RTX 3090 (24 GB, sm_86) with Tessera: 122.0 code / 121.2 prose tok/s non-MTP (3,583 / 3,833 tok/s 2K/32K prefill, 164.2 tok/s at C=4 in 18.38-18.89 GiB VRAM), 177.1 code / 170.4 prose tok/s and 204.7 tok/s at C=4 with native --mtp 2 (21.91 GiB VRAM), and optional k2 + --mtp 2 in 17.56 GiB VRAM (203.7 peak tok/s).",
+        "variant": "Tessera · EXLR8 k3 & bit250, INT4 head, 256K FP8 KV, MTP-2 (24 GB RTX)",
+        "summary": "Qwen4-35B-A3B (35B-A3B MoE, 40.96 GB host PLE n-gram table, ViT, native MTP) on 1x NVIDIA RTX 3090 (24 GB, sm_86) with Tessera (safe for Ampere and Ada without mxfp8 or :store=bf16): EXLR8 k3 default fits 256K (262,144) pooled FP8 KV across 4 slots in 21,376 MiB live VRAM (+3.12 GiB free) at 126.3 code / 126.4 prose tok/s, 4,498 tok/s 32K prefill, and 202.9 tok/s at C=4; EXLR8 bit250 (2.50 bpw) with native --mtp 2 fits 256K / 4 slots in 22,566 MiB live VRAM (+1.96 GiB free) at 199.6 code / 181.3 prose / 178.3 C=4 and 4,242 tok/s 32K prefill; k3 + --mtp 2 fits 128K / 4 slots in 22,612 MiB (194.1 code) and k2 + --mtp 2 fits 256K / 4 slots in 20,652 MiB (200.6 code). Paired BF16 KL: k3 mw-KL 0.0893 (live 3090 0.0888, 92.93% top-1; 3090 flags 0.0953), bit250 0.1725 (3090 flags 0.1793).",
         "model": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4",
-        "weights_commit": "4b74d8ce51c3168106a560391d55216cc87d6e2f",
+        "weights_commit": "d2044afcbeef86845bff3f71db37b92fb93feeb2",
         "tessera": {
           "backend": "cuda",
-          "bytes": 19530350080,
+          "bytes": 21797690880,
           "tesserax": ">=0.5.7"
         },
         "hardware": "RTX 3090 (24 GB)",
@@ -5896,125 +5912,165 @@
           "MTP",
           "Vision"
         ],
-        "default_config": "k3-i4head-fp8",
+        "default_config": "k3-i4head-256k-fp8",
         "configs": [
           {
-            "id": "k3-i4head-fp8",
-            "label": "EXLR8 k3 · INT4 head · 64K FP8 KV · 4 slots",
+            "id": "k3-i4head-256k-fp8",
+            "label": "EXLR8 k3 · INT4 head · 256K FP8 KV · 4 slots",
             "nodes": 1,
             "decode": {
-              "code": 122.0,
-              "prose": 121.2
+              "code": 126.3,
+              "prose": 126.4
             },
             "prefill": [
               {
                 "context": 2048,
-                "tps": 3583
-              },
-              {
-                "context": 4096,
-                "tps": 3269
-              },
-              {
-                "context": 16384,
-                "tps": 3489
+                "tps": 3883
               },
               {
                 "context": 32768,
-                "tps": 3833
+                "tps": 4498
               }
             ],
             "concurrency": [
               {
                 "streams": 4,
-                "aggregate_tps": 164.2
+                "aggregate_tps": 202.9
               }
             ],
-            "max_context": 32768,
-            "kv_pool_tokens": 65536,
+            "max_context": 262144,
+            "kv_pool_tokens": 262144,
             "max_concurrent": 4,
-            "lowest_mem_available_gib": 5.1,
             "quality": [
               {
+                "name": "Live VRAM (RTX 3090, 256K / 4 slots)",
+                "value": "21,190 idle / 21,376 MiB post-32K (+3.12 GiB free)"
+              },
+              {
+                "name": "Paired BF16 KL (k3 default / 3090 flags)",
+                "value": "mw-KL 0.0893 (3090: 0.0888, 92.93% top-1) / 0.0963 (3090: 0.0953)"
+              },
+              {
                 "name": "Integrity (SHA256SUMS + xxh64)",
-                "value": "349/349 files OK, 40/40 layers xxh64 OK"
+                "value": "350/350 files OK, 40/40 layers xxh64 OK"
               },
               {
                 "name": "Ampere sm_86 greedy parity",
                 "value": "PASS (17*23=391 exact, coherent code and prose)"
               }
             ],
-            "notes": "Measured 2026-12-04 on 1x NVIDIA GeForce RTX 3090 (24 GiB VRAM, sm_86, PCIe 4.0 x16, local NVMe, 128+ GB host RAM for warm 40.96 GB PLE page cache) with Tessera main 11a3d18a (v0.5.7 + PR #1898): --manifest k3 --head-dtype int4_g32 --dtype :operand=bf16 --kv-dtype fp8. Single-stream decode and prefill measured at 32K/1 slot (18,826 MiB / 18.38 GiB live VRAM): 122.0 med (124.2 peak) code, 121.2 med (122.8 peak) prose, 3,583 / 3,269 / 3,489 / 3,833 tok/s prefill (2K/4K/16K/32K), 98.3 tok/s decode at 32K. Multi-slot concurrency measured at 16K/4 slots (19,348 MiB / 18.89 GiB live VRAM): 122.6 code, 117.7 prose, 164.2 tok/s C=4 aggregate. Sizing (tesserax v0.5.7 size, discrete CUDA load_copy=0 for 32K ctx / 64K KV pool / 4 slots): weights 18.21 GB, KV 1.02 GB, scratch 0.30 GB, need 19.53 GB (18.19 GiB). Omits --weight-dtype mxfp8 (Blackwell sm_120+ only) and --dtype :store=bf16 (crashes pre-Blackwell GPUs until Tessera PR #1927 lands in a release). Marked experimental pending full bench.py (structured, 128K needle) and paired BF16 KL evals."
+            "notes": "Measured 2026-12-04 live on 1x NVIDIA GeForce RTX 3090 (24,576 MiB VRAM, sm_86, PCIe 4.0 x16, local NVMe, warm 40.96 GB host PLE page cache) with Tessera main (including PRs #1929, #1932, #1942, #1943) using kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@d2044afc (--manifest k3 --head-dtype int4_g32 --dtype :operand=bf16 --kv-dtype fp8 --max-model-len 262144 --kv-cache-tokens 262144 --slots 4 --max-batch-rows 1024 --reuse-prefix): live nvidia-smi 21,190 MiB idle / 21,376 MiB post-32K (+3.12 GiB free), 126.3 med (126.4 peak) code, 126.4 med (126.5 peak) prose, 202.9 tok/s C=4 aggregate, 3,883 / 4,498 tok/s prefill (2K/32K), 129.4 / 90.1 tok/s decode at 2K/32K. Always pass --kv-cache-tokens 262144 with --slots 4 at 256K so slots share the paged KV pool. Sizing (tesserax v0.5.7 size, discrete CUDA load_copy=0): weights 18,207,661,568 B (16.96 GiB), KV 3,287,744,512 B (3.06 GiB), scratch 302,284,800 B (0.28 GiB), need 21,797,690,880 B (21.80 GB / 20.30 GiB). Paired full-vocab BF16 KL (64 rows, 102,291 pos): k3 default mw-KL 0.0893 / WikiText-2 KL 0.0887 / PPL 7.226 (+0.74%) (live RTX 3090 cross-check 0.0888, 92.93% top-1); k3 with 3090 flags (--kv-dtype fp8 --head-dtype int4_g32 --dtype :operand=bf16) mw-KL 0.0963 / WikiText-2 KL 0.1079 / PPL 7.359 (+2.59%) (live RTX 3090 0.0953, 92.05% top-1; rows=1 decode 91.89%). Omits --weight-dtype mxfp8 (Blackwell sm_120+ only) and --dtype :store=bf16 (crashes pre-Blackwell GPUs on v0.5.7; fixed in PR #1927). Marked experimental pending full bench.py (structured, 128K needle)."
           },
           {
-            "id": "k3-i4head-mtp2-16k-s4",
-            "label": "EXLR8 k3 · INT4 head · MTP-2 · 16K × 4 slots",
+            "id": "bit250-i4head-mtp2-256k-s4",
+            "label": "EXLR8 bit250 · INT4 head · MTP-2 · 256K FP8 KV · 4 slots",
             "nodes": 1,
             "decode": {
-              "code": 177.1,
-              "prose": 170.4
+              "code": 199.6,
+              "prose": 181.3
             },
             "prefill": [
               {
                 "context": 2048,
-                "tps": 3551
+                "tps": 3798
               },
               {
-                "context": 16384,
-                "tps": 3276
+                "context": 32768,
+                "tps": 4242
               }
             ],
             "concurrency": [
               {
                 "streams": 4,
-                "aggregate_tps": 204.7
+                "aggregate_tps": 178.3
               }
             ],
-            "max_context": 16384,
-            "kv_pool_tokens": 65536,
+            "max_context": 262144,
+            "kv_pool_tokens": 262144,
             "max_concurrent": 4,
-            "lowest_mem_available_gib": 2.1,
             "quality": [
+              {
+                "name": "Live VRAM (RTX 3090, 256K / 4 slots + MTP-2)",
+                "value": "22,128 idle / 22,566 MiB post-32K (+1.96 GiB free)"
+              },
+              {
+                "name": "Paired BF16 KL (bit250 default / 3090 flags)",
+                "value": "mw-KL 0.1725 (89.89% top-1, PPL +3.09%) / 0.1793 (89.69%)"
+              },
+              {
+                "name": "Native MTP-2 parity (sm_86)",
+                "value": "PASS (17*23=391 exact, 123.4 tok/s decode at 32K)"
+              }
+            ],
+            "notes": "Measured 2026-12-04 live on 1x NVIDIA GeForce RTX 3090 (24,576 MiB VRAM, sm_86) with Tessera main (PRs #1929, #1932, #1942, #1943) using kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@d2044afc (--manifest bit250 --head-dtype int4_g32 --dtype :operand=bf16 --kv-dtype fp8 --max-model-len 262144 --kv-cache-tokens 262144 --slots 4 --max-batch-rows 1024 --mtp 2 --spec-adaptive): live nvidia-smi 22,128 MiB idle / 22,566 MiB post-32K (+1.96 GiB free), 199.6 med (201.0 peak) code, 181.3 med (183.1 peak) prose, 178.3 tok/s C=4 aggregate, 3,798 / 4,242 tok/s prefill (2K/32K), 86.5 / 123.4 tok/s decode at 2K/32K. bit250 is a 2.50 bpw mixed manifest (down=K3 on all 40 layers, gate/up=K3 on top-10 layers 16, 21, 25, 27-33, gate/up=K2 on the remaining 30 layers) that recovers 56.9% of the K2-to-K3 WikiText-2 KL gap for 50% of the bits (default mw-KL 0.1725, WikiText-2 KL 0.1522, PPL 7.395 [+3.09%]; with 3090 flags mw-KL 0.1793, WikiText-2 KL 0.1715, PPL 7.538 [+5.09%]). Sizing (tesserax v0.5.7 size, discrete CUDA): weights 18,877,719,552 B (17.58 GiB), KV 3,589,799,936 B (3.34 GiB), scratch 307,527,680 B (0.29 GiB), need 22,775,047,168 B (22.78 GB / 21.21 GiB). On Tessera main after PR #1927, adding --dtype :store=bf16 reaches 201.6 med (202.7 peak) code and 200.1 med (200.5 peak) prose in 22,480 MiB post-32K (+2.05 GiB free). Note: --reuse-prefix is inactive when --mtp is enabled."
+          },
+          {
+            "id": "k3-i4head-mtp2-128k-s4",
+            "label": "EXLR8 k3 · INT4 head · MTP-2 · 128K FP8 KV · 4 slots",
+            "nodes": 1,
+            "decode": {
+              "code": 194.1,
+              "prose": 184.3
+            },
+            "concurrency": [
+              {
+                "streams": 4,
+                "aggregate_tps": 165.4
+              }
+            ],
+            "max_context": 131072,
+            "kv_pool_tokens": 131072,
+            "max_concurrent": 4,
+            "quality": [
+              {
+                "name": "Live VRAM (RTX 3090, 128K / 4 slots + MTP-2)",
+                "value": "22,460 idle / 22,612 MiB post-32K (+1.92 GiB free)"
+              },
               {
                 "name": "Native MTP-2 parity (sm_86)",
                 "value": "PASS (17*23=391 exact, coherent code and prose)"
               }
             ],
-            "notes": "Measured 2026-12-04 on 1x NVIDIA GeForce RTX 3090 (24 GiB VRAM, sm_86) with Tessera main 11a3d18a (v0.5.7 + PR #1898): --manifest k3 --head-dtype int4_g32 --dtype :operand=bf16 --kv-dtype fp8 --mtp 2 --max-model-len 16384 --slots 4 (22,438 MiB / 21.91 GiB live VRAM): 177.1 med (189.2 peak) code, 170.4 med (178.4 peak) prose, 204.7 tok/s C=4 aggregate, 3,551 / 3,276 tok/s (2K/16K) prefill. At 32K/1 slot (21,850 MiB / 21.34 GiB VRAM): 169.7 med (182.1 peak) code, 148.0 med (161.4 peak) prose, 3,602 / 3,687 tok/s (2K/32K) prefill. Once Tessera PR #1927 ships in a release, adding --dtype :store=bf16 lifts k3 + --mtp 2 to 197.9 med / 199.8 peak code on RTX 3090."
+            "notes": "Measured 2026-12-04 live on 1x NVIDIA GeForce RTX 3090 (24,576 MiB VRAM, sm_86) with Tessera main (PRs #1929, #1932, #1942, #1943) using kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@d2044afc (--manifest k3 --head-dtype int4_g32 --dtype :operand=bf16 --kv-dtype fp8 --max-model-len 131072 --kv-cache-tokens 131072 --slots 4 --max-batch-rows 1024 --mtp 2 --spec-adaptive): live nvidia-smi 22,460 MiB idle / 22,612 MiB post-32K (+1.92 GiB free), 194.1 med (198.7 peak) code, 184.3 med (184.8 peak) prose, 165.4 tok/s C=4 aggregate. Sizing (tesserax v0.5.7 size, discrete CUDA for 128K / 128K KV pool + --mtp 2): 4 slots = 23.13 GB (21.54 GiB disc); 2 slots = 22.99 GB (21.41 GiB disc); 1 slot = 22.92 GB (21.35 GiB disc). For full 256K with --mtp 2 on 24 GB, use --manifest bit250 (22,566 MiB live, +1.96 GiB free) or --manifest k2 (20,652 MiB live, +3.83 GiB free). Note: --reuse-prefix is inactive when --mtp is enabled."
           },
           {
-            "id": "k2-i4head-mtp2-32k",
-            "label": "EXLR8 k2 · INT4 head · MTP-2 · 32K (17.56 GiB)",
+            "id": "k2-i4head-mtp2-256k-s4",
+            "label": "EXLR8 k2 · INT4 head · MTP-2 · 256K FP8 KV · 4 slots",
             "nodes": 1,
             "decode": {
-              "code": 162.5,
-              "prose": 166.3
+              "code": 200.6,
+              "prose": 155.4
             },
             "prefill": [
               {
                 "context": 2048,
-                "tps": 3630
-              },
-              {
-                "context": 16384,
-                "tps": 3395
+                "tps": 3819
               },
               {
                 "context": 32768,
-                "tps": 3719
+                "tps": 4321
               }
             ],
-            "max_context": 32768,
-            "kv_pool_tokens": 32768,
-            "max_concurrent": 1,
-            "lowest_mem_available_gib": 6.4,
+            "concurrency": [
+              {
+                "streams": 4,
+                "aggregate_tps": 180.1
+              }
+            ],
+            "max_context": 262144,
+            "kv_pool_tokens": 262144,
+            "max_concurrent": 4,
             "quality": [
               {
-                "name": "k2 + MTP-2 parity (sm_86)",
-                "value": "PASS (17*23=391 exact, coherent code and prose)"
+                "name": "Live VRAM (RTX 3090, 256K / 4 slots + MTP-2)",
+                "value": "20,206 idle / 20,652 MiB post-32K (+3.83 GiB free)"
+              },
+              {
+                "name": "Paired BF16 KL (k2 default)",
+                "value": "mw-KL 0.2394 (87.89% top-1, WikiText-2 PPL 7.412, +3.33%)"
               }
             ],
-            "notes": "Measured 2026-12-04 on 1x NVIDIA GeForce RTX 3090 (24 GiB VRAM, sm_86) with Tessera main 11a3d18a: --manifest k2 --head-dtype int4_g32 --dtype :operand=bf16 --kv-dtype fp8 --mtp 2 --max-model-len 32768 --slots 1 (17,984 MiB / 17.56 GiB live VRAM, leaving ~6.4 GiB free for larger KV pools or higher concurrency): 162.5 med (203.7 peak) code, 166.3 med (168.2 peak) prose, 3,630 / 3,395 / 3,719 tok/s (2K/16K/32K) prefill, 110.2 tok/s decode at 32K."
+            "notes": "Measured 2026-12-04 live on 1x NVIDIA GeForce RTX 3090 (24,576 MiB VRAM, sm_86) with Tessera main (PRs #1929, #1932, #1942, #1943) using kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@d2044afc (--manifest k2 --head-dtype int4_g32 --dtype :operand=bf16 --kv-dtype fp8 --max-model-len 262144 --kv-cache-tokens 262144 --slots 4 --max-batch-rows 1024 --mtp 2 --spec-adaptive): live nvidia-smi 20,206 MiB idle / 20,652 MiB post-32K (+3.83 GiB free), 200.6 med (200.6 peak) code, 155.4 med (156.5 peak) prose, 180.1 tok/s C=4 aggregate, 3,819 / 4,321 tok/s prefill (2K/32K), 220.0 / 127.7 tok/s decode at 2K/32K. Sizing (tesserax v0.5.7 size, discrete CUDA for 256K / 256K KV pool / 4 slots + --mtp 2): weights 15.71 GiB, KV 3.34 GiB, scratch 0.29 GiB, need 20.76 GB (19.34 GiB disc). Paired BF16 KL (k2 default): mw-KL 0.2394, 87.89% top-1, WikiText-2 KL 0.2359, PPL 7.412 (+3.33%). Note: --reuse-prefix is inactive when --mtp is enabled."
           }
         ]
       }
@@ -6029,19 +6085,19 @@
       "count": 1,
       "variant": "exlr8-tessera",
       "status": "experimental",
-      "updated_at": "2026-12-04T16:47:50Z",
+      "updated_at": "2026-12-04T18:43:09Z",
       "kindling": {
         "version": 1,
         "id": "qwen4-35b-a3b-exlr8-tessera-1x-rtx4080",
         "status": "experimental",
         "title": "Qwen4-35B-A3B",
-        "variant": "Tessera · EXLR8 k2, INT4 head, 32K FP8 KV (16 GB RTX)",
-        "summary": "Qwen4-35B-A3B (35B-A3B MoE, 40.96 GB host PLE n-gram table, ViT) in EXLR8 k2 (2 bpw mul1 routed experts, BF16 dense, INT4 head, 32K FP8 KV; safe across Ampere, Ada, and Blackwell without mxfp8 or :store=bf16) sized for 1x 16 GB NVIDIA RTX GPU (RTX 4080 / 4080 Super / 5080 / 5070 Ti / 4060 Ti 16GB / 5060 Ti 16GB) with Tessera: 14.78 GB (13.76 GiB) discrete VRAM need via tesserax v0.5.7 size, leaving ~1.5-2.2 GiB VRAM headroom.",
+        "variant": "Tessera · EXLR8 k2, INT4 head, 128K FP8 KV (16 GB RTX)",
+        "summary": "Qwen4-35B-A3B (35B-A3B MoE, 40.96 GB host PLE n-gram table, ViT) in EXLR8 k2 (2 bpw mul1 routed experts, BF16 dense, INT4 head, 128K FP8 KV; safe across Ampere, Ada, and Blackwell without mxfp8 or :store=bf16) sized for 1x 16 GB NVIDIA RTX GPU (RTX 4080 / 4080 Super / 5080 / 5070 Ti / 4060 Ti 16GB / 5060 Ti 16GB) with Tessera: 15.91 GB (14.82 GiB) discrete VRAM need via tesserax v0.5.7 size (~15.55 GiB est. live on a dedicated 16 GiB GPU).",
         "model": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4",
-        "weights_commit": "4b74d8ce51c3168106a560391d55216cc87d6e2f",
+        "weights_commit": "d2044afcbeef86845bff3f71db37b92fb93feeb2",
         "tessera": {
           "backend": "cuda",
-          "bytes": 14776460800,
+          "bytes": 15910108672,
           "tesserax": ">=0.5.7"
         },
         "hardware": "RTX 4080 (16 GB)",
@@ -6053,26 +6109,30 @@
           "Prefix Reuse",
           "Vision"
         ],
-        "default_config": "k2-i4head-32k-fp8",
+        "default_config": "k2-i4head-128k-fp8",
         "configs": [
           {
-            "id": "k2-i4head-32k-fp8",
-            "label": "EXLR8 k2 · INT4 head · 32K FP8 KV · 1 slot",
+            "id": "k2-i4head-128k-fp8",
+            "label": "EXLR8 k2 · INT4 head · 128K FP8 KV · 1 slot",
             "nodes": 1,
-            "max_context": 32768,
-            "kv_pool_tokens": 32768,
+            "max_context": 131072,
+            "kv_pool_tokens": 131072,
             "max_concurrent": 1,
             "quality": [
               {
-                "name": "Memory fit (tesserax v0.5.7 size)",
-                "value": "14.78 GB (13.76 GiB) discrete VRAM <= 16 GiB"
+                "name": "Memory fit (tesserax v0.5.7 size, 128K)",
+                "value": "15.91 GB (14.82 GiB) disc / ~15.55 GiB est. live <= 16 GiB"
+              },
+              {
+                "name": "Paired BF16 KL (k2 default)",
+                "value": "mw-KL 0.2394 (87.89% top-1, WikiText-2 PPL 7.412, +3.33%)"
               },
               {
                 "name": "Integrity (SHA256SUMS + xxh64)",
-                "value": "349/349 files OK, 40/40 layers xxh64 OK"
+                "value": "350/350 files OK, 40/40 layers xxh64 OK"
               }
             ],
-            "notes": "Sized 2026-12-04 with tesserax v0.5.7 (21fe40bd) for 1x 16 GB NVIDIA RTX GPU (RTX 4080 / 4080 Super / 5080 / 5070 Ti / 4060 Ti 16GB / 5060 Ti 16GB) using kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@4b74d8ce (--manifest k2 --head-dtype int4_g32 --dtype :operand=bf16 --kv-dtype fp8 --max-model-len 32768 --kv-cache-tokens 32768 --slots 1 --max-batch-rows 512 --reuse-prefix): weights 14,181,129,728 B (13.21 GiB), KV 444,041,216 B (0.41 GiB), scratch 151,289,856 B (0.14 GiB), discrete CUDA need 14,776,460,800 B (14.78 GB / 13.76 GiB; ~14.5 GiB live VRAM including ~0.7 GiB CUDA context). Omits --mtp (saves 2.68 GB weights), --weight-dtype mxfp8 (safe on Ampere/Ada as well as Blackwell), and --dtype :store=bf16 (avoids < sm_120 crash on v0.5.7). Physical 16 GB RTX bench.py measurements pending; k2 functional serving and parity verified on RTX 3090 and DGX Spark."
+            "notes": "Sized 2026-12-04 with tesserax v0.5.7 (21fe40bd) for 1x 16 GB NVIDIA RTX GPU (RTX 4080 / 4080 Super / 5080 / 5070 Ti / 4060 Ti 16GB / 5060 Ti 16GB) using kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@d2044afc (--manifest k2 --head-dtype int4_g32 --dtype :operand=bf16 --kv-dtype fp8 --max-model-len 131072 --kv-cache-tokens 131072 --slots 1 --max-batch-rows 512 --reuse-prefix): weights 14,181,129,728 B (13.21 GiB), KV 1,577,689,088 B (1.47 GiB), scratch 151,289,856 B (0.14 GiB), discrete CUDA need 15,910,108,672 B (15.91 GB / 14.82 GiB; ~15.55 GiB est. live VRAM on a dedicated headless 16 GiB GPU with +0.73 GiB CUDA context overhead). If a desktop display shares VRAM, lower --kv-cache-tokens to 65536 (14.11 GiB disc); on 16 GB Blackwell cards (RTX 5080 / 5070 Ti / 5060 Ti 16GB), adding --weight-dtype mxfp8 saves 1.61 GiB and fits 256K (14.62 GiB disc). Omits --mtp, --weight-dtype mxfp8, and --dtype :store=bf16 by default for cross-architecture Ampere/Ada/Blackwell safety. Physical 16 GB RTX bench.py measurements pending; k2 functional serving and parity verified on RTX 3090 and DGX Spark."
           }
         ]
       }
@@ -6087,7 +6147,7 @@
       "count": 1,
       "variant": "exlr8-tessera",
       "status": "experimental",
-      "updated_at": "2026-12-04T16:47:50Z",
+      "updated_at": "2026-12-04T18:43:09Z",
       "kindling": {
         "version": 1,
         "id": "qwen4-35b-a3b-exlr8-tessera-1x-rtx5090",
@@ -6096,7 +6156,7 @@
         "variant": "Tessera · EXLR8 k4, MXFP8 dense, 512K FP8 KV (32 GB RTX)",
         "summary": "Qwen4-35B-A3B (35B-A3B MoE, 40.96 GB host PLE n-gram table, ViT, native MTP) in EXLR8 k4 (4 bpw mul1 routed experts, Blackwell MXFP8 dense, INT4 head, BF16 compute) sized for 1x NVIDIA RTX 5090 (32 GB, sm_120) with Tessera: 27.12 GB (25.26 GiB) discrete VRAM for 256K ctx / 512K pooled FP8 KV (4 slots) with prefix reuse, or 27.09 GB (25.23 GiB) with native --mtp 2 at 256K FP8 KV (4 slots), leaving ~5.5-6 GiB VRAM headroom.",
         "model": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4",
-        "weights_commit": "4b74d8ce51c3168106a560391d55216cc87d6e2f",
+        "weights_commit": "d2044afcbeef86845bff3f71db37b92fb93feeb2",
         "tessera": {
           "backend": "cuda",
           "bytes": 27120139776,
@@ -6127,11 +6187,15 @@
                 "value": "27.12 GB (25.26 GiB) discrete VRAM <= 32 GiB"
               },
               {
+                "name": "Paired BF16 KL (k4 default / Blackwell flags)",
+                "value": "mw-KL 0.0378 (95.51%, PPL +0.10%) / 0.0643 (93.96%, PPL +2.01%)"
+              },
+              {
                 "name": "Integrity (SHA256SUMS + xxh64)",
-                "value": "349/349 files OK, 40/40 layers xxh64 OK"
+                "value": "350/350 files OK, 40/40 layers xxh64 OK"
               }
             ],
-            "notes": "Sized 2026-12-04 with tesserax v0.5.7 (21fe40bd) for 1x NVIDIA GeForce RTX 5090 (32 GiB VRAM, Blackwell sm_120) using kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@4b74d8ce (--manifest k4 --weight-dtype mxfp8 --head-dtype int4_g32 --dtype :operand=bf16 --kv-dtype fp8 --max-model-len 262144 --kv-cache-tokens 524288 --slots 4 --max-batch-rows 1024 --reuse-prefix): weights 20,507,065,856 B (19.10 GiB), KV 6,310,789,120 B (5.88 GiB), scratch 302,284,800 B (0.28 GiB), discrete CUDA need 27,120,139,776 B (27.12 GB / 25.26 GiB), leaving ~5.5-6 GiB VRAM headroom on a 32 GiB RTX 5090. Physical RTX 5090 bench.py measurements pending; k4 + MXFP8 serving and parity verified on Blackwell GB10."
+            "notes": "Sized 2026-12-04 with tesserax v0.5.7 (21fe40bd) for 1x NVIDIA GeForce RTX 5090 (32 GiB VRAM, Blackwell sm_120) using kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@d2044afc (--manifest k4 --weight-dtype mxfp8 --head-dtype int4_g32 --dtype :operand=bf16 --kv-dtype fp8 --max-model-len 262144 --kv-cache-tokens 524288 --slots 4 --max-batch-rows 1024 --reuse-prefix): weights 20,507,065,856 B (19.10 GiB), KV 6,310,789,120 B (5.88 GiB), scratch 302,284,800 B (0.28 GiB), discrete CUDA need 27,120,139,776 B (27.12 GB / 25.26 GiB), leaving ~5.5-6 GiB VRAM headroom on a 32 GiB RTX 5090. Physical RTX 5090 bench.py measurements pending; k4 + MXFP8 serving and parity verified on Blackwell GB10."
           },
           {
             "id": "k4-mxfp8-mtp2-262k-fp8",
