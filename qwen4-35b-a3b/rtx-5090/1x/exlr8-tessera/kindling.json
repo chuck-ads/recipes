@@ -3,8 +3,8 @@
   "id": "qwen4-35b-a3b-exlr8-tessera-1x-rtx5090",
   "status": "experimental",
   "title": "Qwen4-35B-A3B",
-  "variant": "Tessera · EXLR8 k4, MXFP8 dense, 512K FP8 KV (32 GB RTX)",
-  "summary": "Qwen4-35B-A3B (35B-A3B MoE, 40.96 GB host PLE n-gram table, ViT, native MTP) in EXLR8 k4 (4 bpw mul1 routed experts, Blackwell MXFP8 dense, INT4 head, BF16 compute) sized for 1x NVIDIA RTX 5090 (32 GB, sm_120) with Tessera: 27.12 GB (25.26 GiB) discrete VRAM for 256K ctx / 512K pooled FP8 KV (4 slots) with prefix reuse, or 27.09 GB (25.23 GiB) with native --mtp 2 at 256K FP8 KV (4 slots), leaving ~5.5-6 GiB VRAM headroom.",
+  "variant": "Tessera \u00b7 EXLR8 k4, MXFP8 dense, 512K FP8 KV (32 GB RTX)",
+  "summary": "Qwen4-35B-A3B (35B-A3B MoE, 40.96 GB host PLE n-gram table, ViT, native MTP) in EXLR8 k4 (4 bpw mul1 routed experts, Blackwell MXFP8 dense, INT4 head, BF16 compute) on 1x NVIDIA RTX 5090 (32 GB, sm_120) with Tessera main (a6ac4b76f): 202.3 code / 201.0 prose / 202.3 structured tok/s (374.9 tok/s at C=2, 610.9 tok/s at C=4, 19,826 tok/s 2K / 15,431 tok/s 8K / 14,785 tok/s 32K prefill), fitting 256K ctx / 512K pooled FP8 KV (4 slots) in 25.82 GiB discrete VRAM (+5.54 GiB headroom on a dedicated 32 GB RTX 5090).",
   "model": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4",
   "weights_commit": "d2044afcbeef86845bff3f71db37b92fb93feeb2",
   "tessera": {
@@ -26,7 +26,7 @@
   "configs": [
     {
       "id": "k4-mxfp8-512k-fp8",
-      "label": "EXLR8 k4 · MXFP8 dense · 512K FP8 KV · 4 slots",
+      "label": "EXLR8 k4 \u00b7 MXFP8 dense \u00b7 512K FP8 KV \u00b7 4 slots",
       "nodes": 1,
       "max_context": 262144,
       "kv_pool_tokens": 524288,
@@ -43,13 +43,54 @@
         {
           "name": "Integrity (SHA256SUMS + xxh64)",
           "value": "350/350 files OK, 40/40 layers xxh64 OK"
+        },
+        {
+          "name": "Sampling sweep (preset=qwen4, 2048-tok)",
+          "value": "PASS 1.0000 (100% pass, 100% JSON, 0% loop at T=0.7, top_p=0.95, top_k=20, min_p=0.15; upstream no-min_p failed 4.2% loop)"
         }
       ],
-      "notes": "Sized 2026-12-04 with tesserax v0.5.7 (21fe40bd) for 1x NVIDIA GeForce RTX 5090 (32 GiB VRAM, Blackwell sm_120) using kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@d2044afc (--manifest k4 --weight-dtype mxfp8 --head-dtype int4_g32 --dtype :operand=bf16 --kv-dtype fp8 --max-model-len 262144 --kv-cache-tokens 524288 --slots 4 --max-batch-rows 1024 --reuse-prefix): weights 20,507,065,856 B (19.10 GiB), KV 6,310,789,120 B (5.88 GiB), scratch 302,284,800 B (0.28 GiB), discrete CUDA need 27,120,139,776 B (27.12 GB / 25.26 GiB), leaving ~5.5-6 GiB VRAM headroom on a 32 GiB RTX 5090. Physical RTX 5090 bench.py measurements pending; k4 + MXFP8 serving and parity verified on Blackwell GB10."
+      "notes": "Measured 2026-12-04 on 1x NVIDIA GeForce RTX 5090 (32 GB, sm_120) with Tessera origin/main a6ac4b76f via SparkDash (--decode-temperature 0.0, thinking=true, 400 max_tokens; benchmarked at 128K KV alongside resident host services, identical compute kernels to 512K KV): C=1 202.3 structured / 201.0 prose / 202.3 code / 203.6 json tok/s, C=2 374.9 tok/s, C=4 610.9 tok/s, 32K ctx decode 180.3 (C=1) / 322.1 (C=2) tok/s, prefill 19,826 (2K) / 15,431 (8K) / 14,785 (32K) tok/s. Sizing on a6ac4b76f at full 512K FP8 KV (4 slots): weights 19.10 GiB, KV 6.19 GiB, scratch 0.53 GiB, total 25.82 GiB (+5.54 GiB headroom on a dedicated 31.36 GiB RTX 5090). Paired A/B confirmed keeping default f32 activations is critical on sm_120 ([lower.pins] activations='bf16' triggers 142 dec / 121 pf fallbacks, regressing decode -10.5% and prefill -30% to -37%). Sampling sweep (18 profiles, 2048-tok): T=0.7, top_p=0.95, top_k=20, min_p=0.15 achieved 1.0000 pass / 0% loop.",
+      "decode": {
+        "code": 202.3,
+        "prose": 201.0,
+        "structured": 202.3
+      },
+      "decode_extra": {
+        "json": 203.6,
+        "structured_32k": 180.3
+      },
+      "prefill": [
+        {
+          "context": 2048,
+          "tps": 19826
+        },
+        {
+          "context": 8192,
+          "tps": 15431
+        },
+        {
+          "context": 32768,
+          "tps": 14785
+        }
+      ],
+      "concurrency": [
+        {
+          "streams": 1,
+          "aggregate_tps": 202.3
+        },
+        {
+          "streams": 2,
+          "aggregate_tps": 374.9
+        },
+        {
+          "streams": 4,
+          "aggregate_tps": 610.9
+        }
+      ]
     },
     {
       "id": "k4-mxfp8-mtp2-262k-fp8",
-      "label": "EXLR8 k4 · MXFP8 dense · MTP-2 · 256K FP8 KV · 4 slots",
+      "label": "EXLR8 k4 \u00b7 MXFP8 dense \u00b7 MTP-2 \u00b7 256K FP8 KV \u00b7 4 slots",
       "nodes": 1,
       "max_context": 262144,
       "kv_pool_tokens": 262144,
