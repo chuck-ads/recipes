@@ -7,8 +7,13 @@ hf = "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@d2044afcbeef86845bff3f71db37b92fb9
 
 [lower]
 compute = "bf16"
-# Auto-swept GB10 (sm_121) knobs on clean f32 activations (rows=1..1 decode, rows=17..1024 prefill).
-# Note: do NOT set [lower.pins] activations="bf16" (causes 41 dec / 80 pf fallback sites, -8.8% dec / -16.4% pf).
+# 21 scoped GB10 (sm_121) launch knobs from Arm D on kindlingai/tessera@a6ac4b76f (rows=1..1 decode, rows=17..1024 prefill).
+# Requires Tessera main a6ac4b76f+ (>=0.5.10 once released): v0.5.7/v0.5.8 lack nar4_min_blocks, nar8_min_blocks,
+# fc1_k3_min_blocks, and delta:cdl_c64_groups; v0.5.9 lacks delta:cdl_c64_groups.
+# Kept default f32 activations and head_dtype="int4_g32": in arm-to-arm SparkDash runs on a6ac4b76f,
+# Arm B (activations="bf16", head_dtype="mxfp8", 42 shape entries; 41 dec / 80 pf lowering fallbacks vs 1/2 baseline)
+# and Arm C (f32 activations, head_dtype="mxfp8", 21 shape entries; 41 dec / 2 pf fallbacks) both had lower C=1 decode
+# than Arm A baseline and Arm D (41 dec / 2 pf fallbacks).
 shape = [
   ["cuda_mxfp8_decode:nar4_min_blocks,rows=1..1", 6],
   ["cuda_mxfp8_decode:nar8_min_blocks,rows=1..1", 1],
@@ -47,8 +52,11 @@ max_batch_rows = 1024
 reuse_prefix = true
 # sampling_defaults = "model"  # enable once kindlingai/tessera#1968 merges
 
-# Sampling sweep winner (preset=qwen4, 2048-tok thinking budget): 1.0000 pass, 100% JSON, 0% loop across all temps.
-# Upstream generation_config.json omits min_p and hit 4.2% loop rate (0.8938 score).
+# Tested request sampling profile (RTX 5090 EXLR8 k4 sweep, preset=qwen4, 2048-tok thinking budget; not separately
+# re-run on DGX Spark): 24/24 pass (12 prompts x 2 seeds, 6/6 JSON, 0/24 loop/trunc); T=0.7/min_p=0.0 also passed
+# 24/24, while upstream generation_config.json looped 1/24 and greedy looped 1/12.
+# Note: at a6ac4b76f, serve defaults omitted temperature and min_p to 0.0 (kindlingai/tessera#1968 is still open).
+# This table parses cleanly but does not opt requests in automatically — clients must pass all four values explicitly.
 [config."generation_config.json"]
 temperature = 0.7
 top_p = 0.95
