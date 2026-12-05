@@ -23,7 +23,7 @@ Measured `2026-12-04` on 1× NVIDIA DGX Spark (GB10, 128 GB unified, `sm_121a`, 
 
 ## Quickstart
 
-1. Build **Tessera** from `main` at commit `a6ac4b76f` and prepend its `target/release` directory to `PATH` (or install `tesserax >=0.5.10` once [kindlingai/tessera#1989](https://github.com/kindlingai/tessera/pull/1989) releases). **Note:** `v0.5.7`, `v0.5.8` (`releases/latest`), and pre-release `v0.5.9` cannot resolve all 21 `[lower].shape` keys in this recipe (`nar4_min_blocks`, `nar8_min_blocks`, `fc1_k3_min_blocks` were added after `v0.5.8`; `delta:cdl_c64_groups` was added in `a6ac4b76f`):
+1. Build **Tessera** from `main` at commit `a6ac4b76f` and prepend its `target/release` directory to `PATH` (or install `tesserax >=0.5.10` once [kindlingai/tessera#1989](https://github.com/kindlingai/tessera/pull/1989) releases). **Note:** `v0.5.7`, `v0.5.8` (`releases/latest`), and pre-release `v0.5.9` cannot resolve all 21 `[lower].shape` keys in this recipe (`nar4_min_blocks`, `nar8_min_blocks`, `fc1_k3_min_blocks` were added after `v0.5.8`; `delta:cdl_c64_groups` was added in `a6ac4b76f`). Source-build prerequisites: `git`, `curl`, `build-essential`, `pkg-config`, `libssl-dev`, `rustup`, and `nodejs`/`npm` (for `npx`):
 
 ```bash
 git clone https://github.com/kindlingai/tessera.git && cd tessera
@@ -57,7 +57,7 @@ curl -s localhost:8100/v1/chat/completions -H 'Content-Type: application/json' -
   "top_p": 0.95,
   "top_k": 20,
   "min_p": 0.15,
-  "max_tokens": 128
+  "max_tokens": 512
 }'
 ```
 

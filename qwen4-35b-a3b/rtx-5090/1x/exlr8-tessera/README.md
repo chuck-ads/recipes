@@ -24,6 +24,7 @@ Measured `2026-12-04` on 1× NVIDIA GeForce RTX 5090 (32 GB, `sm_120`) with Tess
 
 ```bash
 curl -fsSL https://github.com/kindlingai/tessera/releases/latest/download/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
 ```
 
 2. Fetch this recipe and start the server (`tesserax` downloads only the `k4` expert shards, shared `dense/`, and `ple/`, ~65.5 GB on disk):
@@ -49,7 +50,7 @@ curl -s localhost:8100/v1/chat/completions -H 'Content-Type: application/json' -
   "top_p": 0.95,
   "top_k": 20,
   "min_p": 0.15,
-  "max_tokens": 128
+  "max_tokens": 512
 }'
 ```
 
