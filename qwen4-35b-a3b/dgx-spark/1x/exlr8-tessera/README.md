@@ -18,24 +18,26 @@ Measured `2026-12-04` on 1× NVIDIA DGX Spark (GB10, 128 GB unified, `sm_121a`, 
 | Config | Engine build | Code (tok/s) | Prose (tok/s) | Structured (tok/s) | Prefill 2K / 8K / 32K (tok/s) | C=4 / C=8 agg (tok/s) | `tesserax size` (2M KV) |
 |---|---|---:|---:|---:|---:|---:|---:|
 | `k4-mxfp8-2m-fp8` (default, shipped) | `main` (`a6ac4b76f`) | **71.9** | 71.6 | 71.8 | 4,653 / 3,962 / 3,848 | 189.7 / 311.5 | 48.15 GB (44.84 GiB) |
-| `k4-mxfp8-2m-fp8` (historical) | `v0.5.6` (`3d177e76`) | 58.5 | 56.5 | – | 2,298 / – / – | 162.0 / 236.5 | 46.54 GB (43.34 GiB) |
+| `k4-mxfp8-2m-fp8` (historical) | `v0.5.6` (`3d177e76`) | 58.5 | 56.5 | – | 2,298 / – / – | 162.0 / 236.5 | 46.54 GB (43.34 GiB, `v0.5.7` size) |
 | `k4-mxfp8-mtp2-2m-fp8` (historical, `--mtp 2`) | `v0.5.7` (`373ffd5a`) | **85.5** | 72.5 | – | – | 201.2 / – | 51.65 GB (48.10 GiB) |
 
 ## Quickstart
 
-1. Build **Tessera** from `main` at commit `a6ac4b76f` (or install `tesserax >=0.5.10` once [kindlingai/tessera#1989](https://github.com/kindlingai/tessera/pull/1989) releases). **Note:** `v0.5.7`, `v0.5.8` (`releases/latest`), and pre-release `v0.5.9` cannot resolve all 21 `[lower].shape` keys in this recipe (`nar4_min_blocks`, `nar8_min_blocks`, `fc1_k3_min_blocks` were added after `v0.5.8`; `delta:cdl_c64_groups` was added in `a6ac4b76f`):
+1. Build **Tessera** from `main` at commit `a6ac4b76f` and prepend its `target/release` directory to `PATH` (or install `tesserax >=0.5.10` once [kindlingai/tessera#1989](https://github.com/kindlingai/tessera/pull/1989) releases). **Note:** `v0.5.7`, `v0.5.8` (`releases/latest`), and pre-release `v0.5.9` cannot resolve all 21 `[lower].shape` keys in this recipe (`nar4_min_blocks`, `nar8_min_blocks`, `fc1_k3_min_blocks` were added after `v0.5.8`; `delta:cdl_c64_groups` was added in `a6ac4b76f`):
 
 ```bash
 git clone https://github.com/kindlingai/tessera.git && cd tessera
 git checkout a6ac4b76faa3245d5e2f4517a012f597a8a529ea
 cargo build --release -p tessera-cli --features cuda
-# Binary: ./target/release/tesserax
+export PATH="$PWD/target/release:$PATH"
+cd ..
 ```
 
-2. Fetch this recipe and start the server (`tesserax` downloads only the `k4` expert shards, shared BF16 `dense/`, and `ple/`, ~65.5 GB total):
+2. Fetch this recipe, confirm `tesserax` resolves to the newly built binary, and start the server (`tesserax` downloads only the `k4` expert shards, shared BF16 `dense/`, and `ple/`, ~65.5 GB total):
 
 ```bash
 npx @kindlingai/recipe qwen4-35b-a3b-exlr8-tessera-1x-spark && cd qwen4-35b-a3b-exlr8-tessera-1x-spark
+command -v tesserax
 tesserax --recipe . serve --host 0.0.0.0 --port 8100
 ```
 
