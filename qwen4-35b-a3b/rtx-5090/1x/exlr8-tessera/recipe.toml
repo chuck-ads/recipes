@@ -24,16 +24,11 @@ kv_cache_tokens = 524288
 slots = 4
 max_batch_rows = 1024
 reuse_prefix = true
-# sampling_defaults = "model"  # enable once kindlingai/tessera#1968 merges
+sampling_defaults = "model"
 
-# Tested request sampling profile (RTX 5090 EXLR8 k4 sweep on a6ac4b76f, preset=qwen4, 2048-tok thinking budget):
-# 24/24 pass (12 prompts x 2 seeds, 6/6 JSON, 0/24 loop/trunc). Note: T=0.7/min_p=0.0 also passed 24/24;
-# at min_p=0.15, T=0.8 and T=1.0 each passed 23/24 (0/24 loop); upstream generation_config.json looped 1/24
-# (22/24 pass) and greedy looped 1/12 (10/12 pass).
-# Note: at a6ac4b76f, serve defaults omitted temperature and min_p to 0.0 (kindlingai/tessera#1968 is still open).
-# This table parses cleanly but does not opt requests in automatically — clients must pass all four values explicitly.
+# Applied automatically when requests omit sampling parameters via sampling_defaults = "model" (tesserax >=0.6.0).
 [config."generation_config.json"]
 temperature = 0.7
 top_p = 0.95
 top_k = 20
-min_p = 0.15
+min_p = 0.05
